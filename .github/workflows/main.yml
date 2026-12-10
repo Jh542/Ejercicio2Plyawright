@@ -3,6 +3,7 @@ name: Playwright Web Tests (Python)
 on:
   schedule:
     - cron: '0 13 * * *'
+  workflow_dispatch: 
 
 jobs:
   playwright-web-tests:
@@ -39,7 +40,7 @@ jobs:
           TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
         run: |
           mkdir -p test-results
-          pytest src/test/test_saucedemo_login.py::test_saucedemo_login --junitxml=test-results/junit-results.xml -v
+          pytest src/tests/test_login.py::test_login_saucedemo --junitxml=test-results/junit-results.xml -v
 
       - name: Upload test results
         if: always()
