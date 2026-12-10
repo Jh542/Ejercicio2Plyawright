@@ -1,4 +1,5 @@
 import os
+import time
 from playwright.sync_api import sync_playwright
 
 
@@ -34,6 +35,12 @@ def iniciar_navegador():
 
 
 def cerrar_navegador(playwright, browser, context=None):
+    headless = os.getenv("HEADLESS", "false").strip().lower() == "true"
+    espera_cierre_seg = float(os.getenv("CIERRE_ESPERA_SEG", "3"))
+
+    if not headless and espera_cierre_seg > 0:
+        time.sleep(espera_cierre_seg)
+
     if context is not None:
         context.close()
     if browser is not None:
