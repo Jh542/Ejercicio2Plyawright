@@ -1,0 +1,50 @@
+name: Playwright Web Tests (Python)
+
+on:
+  schedule:
+    - cron: '0 13 * * *'
+
+jobs:
+  playwright-web-tests:
+    runs-on: ubuntu-latest
+    environment:
+      name: test
+
+    env:
+      HEADLESS: "true"
+      BASE_URL: ${{ vars.BASE_URL || 'https://saucedemo.com/' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright browsers
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run a single Playwright web test case
+        env:
+          PYTHONPATH: .
+          TEST_USERNAME: ${{ secrets.TEST_USERNAME }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: |
+          mkdir -p test-results
+          pytest src/test/test_saucedemo_login.py::test_saucedemo_login --junitxml=test-results/junit-results.xml -v
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-test-results-${{ github.run_number }}
+          path: test-results/
+          retention-days: 3
